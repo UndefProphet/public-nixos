@@ -31,9 +31,11 @@ only there. It inputs this repo and reuses its modules/services by path.
 - **Private flake inputs public** (chosen): the public flake evaluates
   standalone with zero credentials; the private flake is the only place
   that needs SSH access to both repos. Shared definitions live in public
-  and are referenced from private by input path, e.g.
-  `(self.inputs.public + "/clanServices/example")` in its `clan.nix`
-  (clan inventory modules receive `self`, not `inputs`).
+  and are referenced from private via the public flake's exported
+  outputs (`self.inputs.public.clanModules.<name>`,
+  `self.inputs.public.nixosModules.<name>`; clan inventory modules
+  receive `self`, not `inputs`) — never by reaching into the public
+  source tree by path, so public's internal layout can move freely.
 
 Trade-off to know: clan discovers machines from the *evaluating* flake's
 `machines/` directory, so each repo owns its own machines. Shared things

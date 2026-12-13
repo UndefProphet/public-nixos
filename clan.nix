@@ -9,9 +9,10 @@
   meta.domain = "public";
 
   modules = {
-    # The shared clan service. Exported by path so the private flake can
-    # register the very same service from its own clan.nix.
-    "example" = lib.modules.importApply ./clanServices/example { inherit lib; };
+    # The shared clan service, via the flake output exported in
+    # flake/flake-parts.nix — the same reference the private flake uses
+    # (self.inputs.public.clanModules.example).
+    "example" = self.clanModules.example;
   };
 
   inventory = {
@@ -33,8 +34,9 @@
         roles.default.extraModules = [
           # Plain NixOS modules live outside the import-tree'd ./modules
           # tree (those files are flake-parts modules registering
-          # flake.modules.nixos.*); clan instances reference them by path.
-          ./machine-modules/base.nix
+          # flake.modules.nixos.*); referenced here via the exported
+          # nixosModules output (see flake/flake-parts.nix).
+          self.nixosModules.base
         ];
       };
 

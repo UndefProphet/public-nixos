@@ -1,8 +1,10 @@
 # Core flake-parts wiring, auto-imported by import-tree from flake.nix.
-# Also exports the reusable module the private flake imports:
+# Also exports the reusable surface the private flake consumes:
 #   imports = [ inputs.public.flakeModules.default ];
-# That gives the private flake the same systems and the public ./modules
-# (registered as flake.modules.nixos.*) without listing files twice.
+#   clan.modules.<name> = inputs.public.clanModules.<name>;
+#   extraModules = [ inputs.public.nixosModules.<name> ];
+# Consumers use these outputs instead of reaching into this repo's source
+# tree by path, so the internal layout can change without breaking them.
 { inputs, lib, ... }:
 {
   systems = [
@@ -20,4 +22,14 @@
       "aarch64-darwin"
     ];
   };
+
+  # Clan services exported for other clans (registered from the consumer's
+  # clan.nix as clan.modules.<name>). One definition, many inventories.
+  flake.clanModules = {
+    example = lib.modules.importApply ../clanServices/example { inherit lib; };
+  };
+
+  # Plain NixOS modules exported for clan instances' extraModules in other
+  # flakes (machine-modules/, referenced here by path exactly once).
+  flake.nixosModules.base = ../machine-modules/base.nix;
 }

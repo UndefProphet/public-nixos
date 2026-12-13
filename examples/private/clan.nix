@@ -10,8 +10,7 @@
   modules = {
     # Same clan service as the public clan, registered from the public
     # flake input. One definition, two inventories.
-    "example" =
-      lib.modules.importApply (self.inputs.public + "/clanServices/example") { inherit lib; };
+    "example" = self.inputs.public.clanModules.example;
 
     # A purely private service would live in ./clanServices/ in this repo
     # and be registered the same way with a local path.
@@ -27,12 +26,12 @@
     };
 
     instances = {
-      # Plain NixOS modules from the public repo, applied by path.
+      # Plain NixOS modules exported by the public repo (nixosModules output).
       base = {
         module.name = "importer";
         roles.default.tags = [ "nixos" ];
         roles.default.extraModules = [
-          (self.inputs.public + "/machine-modules/base.nix")
+          self.inputs.public.nixosModules.base
           # ./machine-modules/secret-hardening.nix  # private-only additions
         ];
       };

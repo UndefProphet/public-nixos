@@ -7,6 +7,10 @@
 # tree by path, so the internal layout can change without breaking them.
 { inputs, lib, ... }:
 {
+  # Declares the flake.modules.* outputs so several files under modules/
+  # can each register flake.modules.nixos.<name> and merge.
+  imports = [ inputs.flake-parts.flakeModules.modules ];
+
   systems = [
     "x86_64-linux"
     "aarch64-linux"
@@ -14,7 +18,10 @@
   ];
 
   flake.flakeModules.default = {
-    imports = [ (inputs.import-tree [ ../modules ]) ];
+    imports = [
+      inputs.flake-parts.flakeModules.modules
+      (inputs.import-tree [ ../modules ])
+    ];
 
     systems = [
       "x86_64-linux"

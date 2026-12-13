@@ -1,7 +1,7 @@
 # Public clan inventory: machines/instances that are safe to publish.
 # Private inventory (infra fleet, secrets layout, addresses) lives in the
-# private repo's own clan.nix - it reuses clanServices/example from here via
-# importApply on the public flake input (see examples/private/clan.nix).
+# private repo's own clan.nix - it reuses the services exported by this
+# flake (self.inputs.public.clanModules.* in ../private/clan.nix).
 { lib, self, ... }:
 {
   # Unique among all clans you want to use together.

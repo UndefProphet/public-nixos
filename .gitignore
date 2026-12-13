@@ -1,5 +1,5 @@
 result
 result-*
 .direnv/
-# Local-only overrides of the public input (see examples/private/flake.nix)
+# Local-only overrides of the public input (see ../private/flake.nix)
 *.local.nix

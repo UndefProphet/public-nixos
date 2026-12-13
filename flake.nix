@@ -3,7 +3,7 @@
 
   # This is the PUBLIC flake. It must evaluate with no credentials and no
   # private input: the infra/private fleet lives in a separate private flake
-  # that inputs this one (see examples/private/ and README.md). Do not add
+  # that inputs this one (see ../private/ and README.md). Do not add
   # the private repo as an input here - flake inputs are fetched eagerly and
   # recorded in flake.lock, so a private input here would break public eval
   # for anyone without access. Do not use git submodules either: nix flakes
@@ -36,7 +36,7 @@
       ];
 
       # Clan inventory for the public machines. The private flake has its own
-      # clan.nix and does not import this one (see examples/private/clan.nix).
+      # clan.nix and does not import this one (see ../private/clan.nix).
       clan.imports = [ ./clan.nix ];
     };
 }

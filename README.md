@@ -1,4 +1,4 @@
-# clan-configuration (public) + clan-private (private)
+# clan-configuration project: public/ + private/
 
 Two clan.lol flakes, one direction of dependency:
 
@@ -53,30 +53,33 @@ whole machine configurations.
 | `clanServices/<name>/` | Clan services (`_class = "clan.service"`, roles + `options/` + per-instance `nixosModule`) |
 | `clan.nix` | Public inventory: `meta`, `modules` (service registry), `machines`, `instances` |
 | `machines/<name>/` | Per-machine config; clan auto-imports `configuration.nix`, `disko.nix`, `hardware-configuration.nix` |
-| `examples/private/` | Template for the private repo root: copy to a new private repo, point its `public` input at this repo |
 
 Auto-import rules: drop a `.nix` file in `flake/` or `modules/` and it is
 wired in by `import-tree` -- nothing is listed by hand in `flake.nix`.
 
-## Layout (private, template in `examples/private/`)
+## Layout (private)
 
-The instantiated repos are
-`github.com/UndefProphet/public-nixos` (public, this repo) and
-`github.com/UndefProphet/infrastructure-nixos` (private, from
-`examples/private/`). To (re)create the private repo from the template:
+The project root (`clan-configuration/`) contains two independent git
+repos as siblings:
 
-1. Copy `examples/private/` to the root of the private repo. Its
-   `inputs.public.url` already points at `github:UndefProphet/public-nixos`.
-   For local co-development:
-   `--override-input public path:/path/to/clan-configuration`.
-2. Replace the example machine/instance in its `clan.nix` with the real
-   fleet inventory (e.g. port `think-1..5`, the `cluster` service instance
-   and its settings from the infra repo).
-3. Port private-only services into its `clanServices/`, private plain
-   NixOS modules into its `machine-modules/`, machines into `machines/`,
-   and secrets into `sops/` + `vars/` (age-encrypted; still keep the repo
-   private - metadata and public keys leak less, but inventory does).
-4. `git init`, add, commit; `nix flake lock` to pin `public`.
+- `public/` — this repo (`github.com/UndefProphet/public-nixos`): shared
+  modules, services, public machines.
+- `private/` — `github.com/UndefProphet/infrastructure-nixos`: private
+  inventory, machines, private-only modules/services, `sops/` + `vars/`.
+  Its `inputs.public.url` is `github:UndefProphet/public-nixos`.
+
+Neither repo is nested in the other's git history. To develop both
+locally, override the input in `private/`:
+
+```bash
+nix eval --override-input public path:../public '.#nixosConfigurations.svc-1.config.networking.hostName'
+```
+
+When populating the private fleet for real: replace the example
+machine/instance in its `clan.nix` with the fleet inventory (e.g.
+`think-1..5`, the `cluster` service instance and settings from the infra
+repo), and put private-only services in its `clanServices/`, plain
+modules in `machine-modules/`, machines in `machines/`.
 
 Shared-but-moved definitions: if a service/module exists in both the old
 infra repo and here, keep the definition in exactly one place (public if
@@ -114,4 +117,4 @@ private-only edit.
   files can safely live in either repo, but the infra fleet's layout stays
   private regardless.
 - `meta.name`/`meta.domain` in each `clan.nix` must be unique among the
-  clans used together (`public` here, `private` in the template).
+  clans used together (`public` here, `private` in ../private).
